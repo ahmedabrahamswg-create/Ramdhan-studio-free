@@ -1,0 +1,125 @@
+!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ramadan Pro - Aceh Utara</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent: #F59E0B; --bg: #0F172A; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg); color: #F8FAFC; overflow-x: hidden; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); border-radius: 28px; }
+        .absen-active { animation: ring 1.5s infinite; border: 2px solid var(--accent); }
+        @keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); } 70% { box-shadow: 0 0 0 20px rgba(245, 158, 11, 0); } 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } }
+        .status-badge { font-size: 9px; padding: 2px 8px; border-radius: 99px; font-weight: 800; text-transform: uppercase; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        .scroll-box { max-height: 250px; overflow-y: auto; padding-right: 5px; }
+    </style>
+</head>
+<body class="p-5 pb-10">
+    <div id="bootScreen" class="fixed inset-0 bg-slate-950 z-[100] flex items-center justify-center p-10 text-center">
+        <div class="space-y-6">
+            <div class="w-20 h-20 bg-amber-500 rounded-3xl mx-auto flex items-center justify-center shadow-2xl shadow-amber-500/20">
+                <svg class="w-10 h-10 text-slate-950" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L4.5 20.29L5.21 21L12 18L18.79 21L19.5 20.29L12 2Z"/></svg>
+            </div>
+            <h2 class="text-2xl font-800 tracking-tighter">RAMADAN PRO<br><span class="text-amber-500 text-lg uppercase tracking-widest font-bold">Wilayah Aceh</span></h2>
+            <button onclick="startApp()" class="bg-amber-500 text-slate-950 px-10 py-4 rounded-2xl font-800 shadow-xl active:scale-95 transition uppercase tracking-wider">Aktifkan Sistem</button>
+        </div>
+    </div>
+
+    <div class="max-w-md mx-auto space-y-5">
+        <div class="flex justify-between items-end px-2">
+            <div>
+                <p class="text-[9px] font-800 text-amber-500/60 uppercase tracking-[0.2em] mb-1">System Created by [AHMAD IBRAHIM]</p>
+                <p id="liveDate" class="text-[10px] font-bold text-slate-500 uppercase tracking-widest"></p>
+                <h2 id="clock" class="text-4xl font-800 text-white tracking-tighter">00:00:00</h2>
+                <button onclick="syncAllToCalendar()" class="mt-2 text-[9px] bg-amber-500/20 text-amber-500 px-3 py-1.5 rounded-xl font-bold border border-amber-500/30 active:scale-95 transition">SINKRON ALARM KE HP</button>
+            </div>
+            <div class="text-right">
+                <p class="text-[10px] font-bold text-emerald-500 uppercase tracking-widest">Total Score</p>
+                <p id="totalScore" class="text-4xl font-800 text-white">0%</p>
+            </div>
+        </div>
+
+        <div id="absenBox" class="hidden glass p-6 absen-active bg-slate-800/90 space-y-5">
+            <div class="text-center">
+                <span id="badgeType" class="bg-amber-500/20 text-amber-500 text-[10px] font-900 px-3 py-1 rounded-full uppercase tracking-tighter">Peringatan Ibadah</span>
+                <h3 class="text-2xl font-800 mt-2">Waktunya <span id="targetName" class="text-amber-500 uppercase">...</span></h3>
+                <p class="text-[10px] text-slate-400 mt-1 italic">Segera absen sebelum masuk waktu ALFA (10 menit)</p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="recordAbsen('YA')" class="flex-1 bg-emerald-500 text-slate-950 py-4 rounded-2xl font-800 text-sm shadow-lg active:scale-95 transition">YA, SUDAH</button>
+                <button onclick="recordAbsen('TIDAK')" class="flex-1 bg-slate-700 text-white py-4 rounded-2xl font-800 text-sm active:scale-95 transition">TIDAK</button>
+            </div>
+        </div>
+
+        <div id="scheduleGrid" class="grid grid-cols-2 gap-3"></div>
+
+        <div class="glass border border-amber-500/20 bg-amber-500/5 overflow-hidden">
+            <button onclick="toggleTutorial()" class="w-full p-5 flex justify-between items-center outline-none">
+                <span class="text-xs font-800 text-amber-500 uppercase tracking-widest">Panduan & Cara Pakai</span>
+                <svg id="tutorArrow" class="w-4 h-4 text-amber-500 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7"></path></svg>
+            </button>
+            <div id="tutorialContent" class="hidden px-5 pb-6">
+                <div class="scroll-box text-[11px] text-slate-400 space-y-4 leading-relaxed">
+                    <div class="space-y-2 border-l-2 border-amber-500 pl-3">
+                        <p class="text-white font-bold underline uppercase">1. Pasang di Layar Utama HP</p>
+                        <p>Buka di Chrome (Android) atau Safari (iOS). Klik ikon titik tiga/share, pilih <span class="text-amber-500 font-bold">"Add to Home Screen"</span> agar web ini jadi aplikasi di HP kamu.</p>
+                    </div>
+                    <div class="space-y-2 border-l-2 border-emerald-500 pl-3">
+                        <p class="text-white font-bold underline uppercase">2. Arti Score Persen (%)</p>
+                        <p>Jika klik <span class="text-emerald-400 font-bold">"YA"</span>, score tetap <span class="text-white font-bold">100%</span>. Jika telat/ALFA, score akan turun otomatis. Jaga tetap 100%!</p>
+                    </div>
+                    <div class="space-y-2 border-l-2 border-rose-500 pl-3">
+                        <p class="text-rose-500 font-bold underline uppercase">3. Hukuman Alfa Otomatis</p>
+                        <p>Jika jadwal lewat <span class="text-white font-bold">10 menit</span> dan kamu tidak menekan tombol absen, sistem otomatis mencatat <span class="text-rose-500 font-bold">ALFA</span>.</p>
+                    </div>
+                    <div class="space-y-2 border-l-2 border-blue-500 pl-3">
+                        <p class="text-white font-bold underline uppercase">4. Alarm & Kalender</p>
+                        <p>Gunakan tombol <span class="text-amber-500 font-bold">"SINKRON ALARM"</span> agar HP tetap bunyi meski browser tertutup.</p>
+                    </div>
+                    <div class="space-y-2 border-l-2 border-violet-500 pl-3">
+                        <p class="text-white font-bold underline uppercase">5. Buku Catatan Digital</p>
+                        <p>Semua aktivitas absen tercatat rapi di bagian bawah. Cek setiap saat untuk melihat progress ibadah kamu selama Ramadan!</p>
+                    </div>
+                    <div class="space-y-2 border-l-2 border-yellow-500 pl-3">
+                        <p class="text-white font-bold underline uppercase">6. Reset Data</p>
+                        <p>Gunakan tombol <span class="text-rose-400 font-bold">"Reset Data"</span> untuk memulai kembali dari awal. Semua catatan dan skor akan dihapus, jadi gunakan dengan bijak!</p>
+                    </div>
+                    <div class="space-y-2 border-l-2 border-cyan-500 pl-3">
+                        <p class="text-white font-bold underline uppercase">7. Dukungan & Saran</p>
+                        <p>Jika ada pertanyaan, masalah, atau saran untuk meningkatkan sistem ini, jangan ragu untuk menghubungi saya di <span class="text-amber-500 font-bold">📳WA [+6285177042105]</span>. Saya sangat terbuka untuk masukan demi membuat pengalaman ibadah Ramadan kamu semakin baik!</p>
+                    </div>
+                    <div class="space-y-2 border-l-2 border-green-500 pl-3">
+                        <p class="text-white font-bold underline uppercase">8. kami minta maaf kepada anda</p>
+                        <p>Ketika anda baru awal login ke website ini, anda sudah di catat oleh program waktunya karena sistem ini tidak bisa membedakan antara login pertama dan login ulang. Jika anda ingin menghapus catatan ini, silakan klik tombol "Reset Data" di bawah.</p>
+                        <p>Kenapa? <span class="text-amber-500 font-bold">Buku catatan digital</span>.sudah di catat <span class="text-amber-500 font-bold">Walaupun baru login</span>.Karna anda tida login dari jam 00:00 sistem akan tercatat sendirinya</p>
+                    </div>
+                    <div class="space-y-2 border-l-2 border-red-500 pl-3">
+                        <p class="text-white font-bold underline uppercase">9. Terima Kasih</p>
+                        <p>Terima kasih sudah menggunakan sistem ini untuk membantu meningkatkan kualitas ibadah selama Ramadan. Semoga dengan adanya alat ini, kita semua bisa lebih konsisten dan semangat dalam menjalankan ibadah, serta mendapatkan berkah dan ampunan di bulan yang suci ini. Selamat beribadah dan semoga Ramadan kali ini membawa banyak kebaikan untuk kita semua!</p>
+                    </div>
+                    <div class="space-y-2 border-l-2 border-pink-500 pl-3">
+                        <p class="text-white font-bold underline uppercase">10. Penutup</p>
+                        <p>maaf saya baru ini <span class="text-rose-500 font-bold">Mengeksport</span> program ini, karna saya baru belajar membuat program seperti ini, jadi masih banyak kekurangan, saya harap anda bisa memaklumi dan menggunakan program ini dengan sebaik-baiknya. Terima kasih.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass p-5 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-white/5 pb-3">
+                <h3 class="text-xs font-800 text-slate-400 uppercase tracking-widest">Buku Catatan Digital</h3>
+                <button onclick="resetData()" class="text-[9px] text-rose-400 font-bold opacity-50 uppercase">Reset Data</button>
+            </div>
+            <div id="logList" class="space-y-3 max-h-[400px] overflow-y-auto pr-2"></div>
+        </div>
+    </div>
+
+    <audio id="alarmSound" loop src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
+
+    <script src="script.js"></script>
+</body>
+</html>
